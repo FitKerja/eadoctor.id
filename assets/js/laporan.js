@@ -151,7 +151,8 @@
       return '<section class="lt-bulan" aria-labelledby="lt-' + b + '">' +
         '<div class="lt-bulan__kepala"><div><h2 id="lt-' + b + '">' + nama + "</h2>" +
         "<p>" + hari.length + " hari laporan · total profit per paket bulan ini</p></div>" +
-        '<a class="tombol tombol--garis tombol--kecil" href="' + DASAR + "laporan-eajo-" + b + '.csv" download>Download CSV</a></div>' +
+        '<a class="tombol tombol--garis tombol--kecil" href="' + DASAR + "laporan-eajo-" + b + ".csv?v=" + encodeURIComponent((window.LAPORAN_EAJO_BULAN || {}).versi || "") +
+        '" download="laporan-eajo-' + b + '.csv">Download CSV</a></div>' +
         '<ul class="lt-ringkas">' + ringkas + "</ul>" +
         '<div class="lt-gulir" role="region" tabindex="0" aria-label="Laporan harian ' + nama + '">' +
         '<table class="lt-tabel"><thead><tr><th scope="col">Tanggal</th><th scope="col">Paket</th>' +
