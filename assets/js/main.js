@@ -349,7 +349,11 @@
      .ed-kisi--4 diubah jadi deretan kartu yang bisa digeser (swipe di HP,
      tarik mouse / panah / keyboard di desktop). Kartu di tengah = terpilih,
      tampil membesar. Tanpa JS, kartu tetap tampil sebagai grid biasa. */
-  document.querySelectorAll(".ed-kisi--4").forEach(function (kisi) {
+  /* 2026-12-02: dijadikan fungsi window.edGeser(kisi, opsi) agar bisa dipakai
+     kalender laporan (laporan.js). opsi: label, kata ("paket"), nama(kartu, i), awal (indeks). */
+  function pasangGeser(kisi, opsi) {
+    opsi = opsi || {};
+    var kata = opsi.kata || "paket";
     var kartu = Array.prototype.slice.call(kisi.children);
     if (kartu.length < 2) return;
 
@@ -365,7 +369,7 @@
     wadah.appendChild(kisi);
     kisi.classList.add("ed-geser");
     kisi.setAttribute("tabindex", "0");
-    kisi.setAttribute("aria-label", "Pilih paket. Geser untuk melihat paket lain.");
+    kisi.setAttribute("aria-label", opsi.label || "Pilih paket. Geser untuk melihat paket lain.");
 
     function buatPanah(arah, label, simbol) {
       var b = document.createElement("button");
@@ -376,16 +380,16 @@
       wadah.appendChild(b);
       return b;
     }
-    var kiri = buatPanah("kiri", "Paket sebelumnya", "&#8249;");
-    var kanan = buatPanah("kanan", "Paket berikutnya", "&#8250;");
+    var kiri = buatPanah("kiri", "Kartu sebelumnya", "&#8249;");
+    var kanan = buatPanah("kanan", "Kartu berikutnya", "&#8250;");
 
     var titik = document.createElement("div");
     titik.className = "ed-geser-titik";
     var tombolTitik = kartu.map(function (k, i) {
       var b = document.createElement("button");
       b.type = "button";
-      var nama = k.querySelector(".ed-produk__nama");
-      b.setAttribute("aria-label", "Tampilkan paket " + (nama ? nama.textContent : i + 1));
+      var nama = opsi.nama ? opsi.nama(k, i) : (k.querySelector(".ed-produk__nama") || {}).textContent;
+      b.setAttribute("aria-label", "Tampilkan " + kata + " " + (nama || i + 1));
       b.addEventListener("click", function () { pergiKe(i, true); });
       titik.appendChild(b);
       return b;
@@ -471,12 +475,15 @@
       if (i !== aktif) { e.preventDefault(); e.stopPropagation(); pergiKe(i, true); }
     }, true);
 
-    var awal = kartu.findIndex(function (k) { return k.classList.contains("ed-kartu--sorot"); });
+    var awal = opsi.awal != null ? opsi.awal : kartu.findIndex(function (k) { return k.classList.contains("ed-kartu--sorot"); });
     awal = awal < 0 ? 0 : awal;
     setAktif(awal);
     function pusatkan() { pergiKe(aktif, false); }
     requestAnimationFrame(pusatkan);
     window.addEventListener("load", pusatkan);
     window.addEventListener("resize", pusatkan);
-  });
+    return { pergiKe: pergiKe };
+  }
+  window.edGeser = pasangGeser;
+  document.querySelectorAll(".ed-kisi--4").forEach(function (kisi) { pasangGeser(kisi); });
 })();

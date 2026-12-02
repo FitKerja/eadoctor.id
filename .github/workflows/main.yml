@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 20
     steps:
     - name: 🚚 Get latest code
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (dikunci ke SHA, audit 2026-12-02)
 
     - name: 🔎 Cek secrets & rapikan alamat server
       id: ftp
@@ -43,10 +43,10 @@ jobs:
         P: ${{ secrets.FTP_PASSWORD }}
       run: |
         echo "Isi folder awal akun FTP:"
-        curl -sS --fail --connect-timeout 20 --list-only --user "$U:$P" "ftp://$S/" \
+        curl -sS --fail --ssl-reqd --connect-timeout 20 --list-only --user "$U:$P" "ftp://$S/" \
           || { echo "::error::Login FTP gagal. Periksa FTP_SERVER (contoh: ftp.eadoctor.id atau IP), FTP_USERNAME, dan FTP_PASSWORD."; exit 1; }
         echo "-----"
-        if curl -sS --fail --connect-timeout 20 --list-only --user "$U:$P" "ftp://$S/public_html/" > /dev/null; then
+        if curl -sS --fail --ssl-reqd --connect-timeout 20 --list-only --user "$U:$P" "ftp://$S/public_html/" > /dev/null; then
           echo "Folder public_html/ ditemukan ✅"
         else
           echo "::error::Folder public_html/ tidak ada di akun FTP ini. Lihat daftar folder di atas untuk menentukan server-dir yang benar."
@@ -54,12 +54,12 @@ jobs:
         fi
 
     - name: 📂 Sync files
-      uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+      uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0 (dikunci ke SHA)
       with:
         server: ${{ steps.ftp.outputs.server }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
-        protocol: ftp
+        protocol: ftps            # FTP terenkripsi TLS (audit 2026-12-02; dulu ftp tanpa enkripsi)
         port: 21
         server-dir: public_html/
         timeout: 120000
@@ -70,5 +70,7 @@ jobs:
           **/.github/**
           **/node_modules/**
           README.md
+          **/*.md
+          docs-server/**
           api/config.php
           api/schema.sql

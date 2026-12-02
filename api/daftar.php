@@ -25,16 +25,43 @@ function balas(int $kode, bool $ok, string $pesan): void
     exit;
 }
 
+/* Audit 2026-12-02: log tidak lagi ditulis ke api/error.log (di dalam web root),
+   tetapi ke log error PHP bawaan hosting yang berada di luar public_html. */
 function catat(string $teks): void
 {
-    error_log('[' . date('c') . '] ' . $teks . PHP_EOL, 3, __DIR__ . '/error.log');
+    error_log('[eadoctor-api] ' . $teks);
+}
+
+/* ---------- saklar: endpoint mati kecuali diaktifkan di config.php ----------
+   Audit 2026-12-02: formulir daftar sedang MODE_DUMMY, jadi endpoint ini dimatikan.
+   Untuk mengaktifkan: isi 'pendaftaran_aktif' => true di api/config.php (server). */
+$cfgFile = __DIR__ . '/config.php';
+$cfg = is_file($cfgFile) ? require $cfgFile : [];
+if (empty($cfg['pendaftaran_aktif'])) {
+    balas(404, false, 'Tidak ditemukan.');
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     balas(405, false, 'Metode tidak diizinkan.');
 }
 
-$cfg = require __DIR__ . '/config.php';
+/* ---------- cek asal permintaan (pengganti token CSRF untuk API JSON tanpa sesi) ---------- */
+$asal = $_SERVER['HTTP_ORIGIN'] ?? '';
+$situs = rtrim((string)($cfg['url_situs'] ?? ''), '/');
+if ($asal === '' || $situs === '' || !hash_equals($situs, rtrim($asal, '/'))) {
+    balas(403, false, 'Permintaan ditolak.');
+}
+
+/* ---------- batas percobaan: maks. 5 pendaftaran per IP per jam ---------- */
+$ip = $_SERVER['REMOTE_ADDR'] ?? 'tanpa-ip';
+$jejak = sys_get_temp_dir() . '/eadoctor-daftar-' . hash('sha256', $ip) . '.json';
+$waktu = is_file($jejak) ? (json_decode((string)file_get_contents($jejak), true) ?: []) : [];
+$waktu = array_values(array_filter($waktu, static fn($t) => is_int($t) && $t > time() - 3600));
+if (count($waktu) >= 5) {
+    balas(429, false, 'Terlalu banyak percobaan. Coba lagi nanti.');
+}
+$waktu[] = time();
+file_put_contents($jejak, json_encode($waktu), LOCK_EX);
 
 /* ---------- ambil & bersihkan input ---------- */
 $nama  = trim((string)($_POST['nama'] ?? ''));
@@ -63,8 +90,9 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
 if (strlen($wa) < 10 || strlen($wa) > 15) {
     balas(422, false, 'Nomor WhatsApp tidak valid.');
 }
-if (strlen($sandi) < 8) {
-    balas(422, false, 'Kata sandi minimal 8 karakter.');
+if (strlen($sandi) < 8 || strlen($sandi) > 72) {
+    /* bcrypt hanya memakai 72 byte pertama, jadi sandi lebih panjang ditolak */
+    balas(422, false, 'Kata sandi 8 sampai 72 karakter.');
 }
 
 /* ---------- simpan ke database ---------- */

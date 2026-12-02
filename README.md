@@ -37,11 +37,18 @@ Selama kosong, tombol menampilkan "Nomor WhatsApp admin segera tersedia".
 
 ## Cache CSS/JS
 
-Hostinger CDN dan browser menyimpan `style.css` dan `main.js` hingga 7 hari. Setiap kali kedua file itu diubah, naikkan angka versi di semua halaman HTML agar pengunjung langsung mendapat versi baru:
+Sejak audit 2026-12-02, `.htaccess` menyuruh browser menyimpan semua file `.css`, `.js`, dan font **selama 1 tahun (immutable)**. Karena itu setiap kali `style.css`, `main.js`, atau `laporan.js` diubah, **wajib** naikkan angka versi di semua halaman HTML. Tanpa itu pengunjung lama tidak akan pernah melihat perubahan:
 
 ```html
 <link rel="stylesheet" href="assets/css/style.css?v=20261121" />
 <script src="assets/js/main.js?v=20261121" defer></script>
 ```
 
-Ganti `20261119` dengan tanggal hari ini (cari-ganti di semua file `.html`).
+Ganti angkanya dengan tanggal hari ini (cari-ganti di semua file `.html`).
+
+## Keamanan (audit 2026-12-02)
+
+- `.htaccess` (root): security headers (HSTS, CSP, X-Frame-Options, dll.), blokir file sensitif, cache. Bila menambah layanan luar (analytics, embed video, font luar), tambahkan domainnya di baris `Content-Security-Policy`, karena kalau tidak, layanan itu akan diblokir browser.
+- `api/daftar.php` mati (404) sampai `'pendaftaran_aktif' => true` diisi di `api/config.php` di server **dan** `api/.htaccess` dibuka khusus untuk daftar.php.
+- Font di-self-host di `assets/fonts/` (tidak lagi dari Google Fonts).
+- Laporan lengkap: `SECURITY_PERFORMANCE_REPORT.md`. Panduan server/Cloudflare/backup: `docs-server/`. Keduanya tidak ikut deploy.

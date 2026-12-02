@@ -10,15 +10,11 @@
     />
     <meta name="theme-color" content="#04211b" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
-    />
-    <link rel="stylesheet" href="assets/css/style.css?v=20261129l" />
-    <script src="assets/js/laporan.js?v=20261129n" defer></script>
-    <script src="assets/js/main.js?v=20261129l" defer></script>
+    <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261202d" />
+    <script src="assets/js/laporan.js?v=20261202b" defer></script>
+    <script src="assets/js/main.js?v=20261202b" defer></script>
   </head>
   <body>
     <!-- ================= IKON & ROBOT ================= -->
@@ -361,7 +357,7 @@
             <article class="ed-kartu ed-kartu--sorot ed-tema ed-tema--biru hm-paket" data-animasi>
               <h3 class="ed-produk__nama">V8 SPECIALIST</h3>
               <p class="hm-paket__untuk">Tipe Progresif<br />medium risk, high return</p>
-              <p class="hm-paket__profit">Potensi profit <span class="hm-paket__nilai"><strong>1% – 3%</strong> /day</span></p>
+              <p class="hm-paket__profit">Potensi profit <span class="hm-paket__nilai"><strong>up to 3,7%</strong> /day</span></p>
               <p class="hm-paket__harga"><small>Modal</small>$400</p>
               <figure class="ed-qr">
                 <img src="assets/img/qr-v8.svg" alt="QR code copy trading V8 Specialist" width="120" height="120" loading="lazy" draggable="false" />
@@ -371,7 +367,7 @@
             <article class="ed-kartu ed-tema ed-tema--merah hm-paket" data-animasi>
               <h3 class="ed-produk__nama">V9 CONSULTANT</h3>
               <p class="hm-paket__untuk">Tipe Agresif<br />high risk, very high return</p>
-              <p class="hm-paket__profit">Potensi profit <span class="hm-paket__nilai"><strong>1,5% – 3,5%</strong> /day</span></p>
+              <p class="hm-paket__profit">Potensi profit <span class="hm-paket__nilai"><strong>up to 3,7%</strong> /day</span></p>
               <p class="hm-paket__harga"><small>Modal</small>$300</p>
               <figure class="ed-qr">
                 <img src="assets/img/qr-v9.svg" alt="QR code copy trading V9 Consultant" width="120" height="120" loading="lazy" draggable="false" />
@@ -391,21 +387,22 @@
         </div>
       </section>
 
-      <!-- ================= 7b. LAPORAN TRADING (2026-11-29) =================
-           Isi kartu dibuat otomatis oleh assets/js/laporan.js dari assets/data/laporan/.
-           Perbarui lewat perintah /laporan-trading; jangan tulis kartu manual di sini. -->
+      <!-- ================= 7b. LAPORAN TRADING (2026-11-29; kalender 12 bulan sejak 2026-12-02) =================
+           Isi kalender dibuat otomatis oleh assets/js/laporan.js dari assets/data/laporan/.
+           Perbarui lewat perintah /laporan-trading; jangan tulis kalender manual di sini. -->
       <section class="ed-bagian hm-bagian" id="laporan">
         <div class="wadah">
           <div class="ed-kepala" data-animasi>
             <span class="ed-label">Laporan Trading EAJO</span>
-            <h2 class="ed-judul">Hasil trading <em>setiap hari</em></h2>
-            <p class="ed-subjudul">Ringkasan profit dan drawdown harian akun master, ditulis apa adanya.</p>
+            <h2 class="ed-judul">Kalender hasil <em>trading</em></h2>
+            <p class="ed-subjudul">Profit harian akun master dalam persen terhadap modal dan dalam USD, ditulis apa adanya. Geser untuk melihat bulan lain.</p>
           </div>
         </div>
-        <div class="lt-berjalan" data-laporan-berjalan aria-label="Laporan trading harian EAJO">
+        <div class="lk-wadah" data-laporan-berjalan aria-label="Kalender laporan trading EAJO">
         </div>
         <div class="wadah">
-          <p class="lt-catatan">Laporan 30 hari terakhir. Hasil masa lalu tidak menjamin hasil di masa depan. Kurs rupiah bersifat perkiraan.</p>
+          <p class="lk-legenda"><span><b class="lk-contoh-profit">+0,00%</b> profit terhadap modal</span><span><b class="lk-contoh-dd">+$0,00</b> profit dalam USD</span><span>Pasar emas tutup Sabtu &amp; Minggu</span></p>
+          <p class="lt-catatan">Kalender 12 bulan terakhir. Hasil masa lalu tidak menjamin hasil di masa depan.</p>
           <p class="hm-tengah"><a class="hm-tautan" href="history-trading.html">Lihat semua laporan di History Trading &rarr;</a></p>
         </div>
       </section>

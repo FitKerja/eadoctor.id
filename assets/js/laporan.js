@@ -3,7 +3,8 @@
      daftar-bulan.js            → window.LAPORAN_EAJO_BULAN = { versi, bulan: ["2026-11", ...] }
      <YYYY-MM>.js               → menambah laporan harian ke window.LAPORAN_EAJO
      laporan-eajo-<YYYY-MM>.csv → unduhan per bulan
-   [data-laporan-berjalan] (beranda): satu baris kartu berjalan per paket, hanya laporan ≤ 30 hari terakhir.
+   [data-laporan-berjalan] (beranda): 12 kartu kalender (12 bulan terakhir) yang bisa digeser,
+     tab per paket; kotak tanggal berisi % profit & profit USD (diganti dari teks berjalan 2026-12-02).
    [data-laporan-riwayat] (history-trading.html): semua bulan, terbaru di atas, + unduhan CSV. */
 (function () {
   "use strict";
@@ -43,11 +44,6 @@
     return HARI[d.getDay()] + ", " + +p[2] + " " + BULAN_PENDEK[d.getMonth()] + " " + p[0];
   }
   function namaBulan(b) { return BULAN[+b.slice(5, 7) - 1] + " " + b.slice(0, 4); }
-  function mundur(iso, hari) {
-    var p = iso.split("-");
-    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] - hari));
-    return d.toISOString().slice(0, 10);
-  }
   function teksDd(p) {
     if (p.dd == null) return "";
     return (p.ddKira ? "≈ " : "") + usd(p.dd) +
@@ -62,59 +58,105 @@
     el.innerHTML = '<p class="lt-kosong">' + pesan + "</p>";
   }
 
-  /* ---------- kartu laporan (beranda) ---------- */
-  function kartu(hari, p) {
-    var rugi = p.profit < 0;
-    var rinci = '<li><span>Terhadap modal $' + angka(p.modal, 0) + "</span><b>" + persen(p.persen) + "</b></li>";
-    if (p.rupiah != null) rinci += "<li><span>Setara</span><b>" + teksRp(p) + "</b></li>";
-    if (p.dd != null) rinci += "<li><span>Drawdown tertinggi</span><b>" + teksDd(p) + "</b></li>";
-    return '<article class="lt-kartu ed-tema--' + (TEMA[p.kode] || "hijau") + '">' +
-      '<div class="lt-kartu__kepala"><span class="lt-kartu__paket">' + esc(p.nama) + "</span>" +
-      '<time datetime="' + hari.tanggal + '">' + tanggal(hari.tanggal) + "</time></div>" +
-      '<p class="lt-kartu__profit' + (rugi ? " lt-kartu__profit--rugi" : "") + '"><small>' +
-      (rugi ? "Rugi" : "Profit") + " hari ini</small><strong>" + usd(p.profit) + "</strong></p>" +
-      '<ul class="lt-kartu__rinci">' + rinci + "</ul></article>";
+  /* ---------- kalender laporan (beranda, 2026-12-02) ----------
+     12 kartu kalender (12 bulan terakhir, berakhir di bulan berjalan / bulan data terbaru),
+     digeser seperti kartu produk (window.edGeser dari main.js). Kotak tanggal Senin–Jumat
+     berisi % profit dan profit USD untuk paket yang dipilih di tab (sejak 2026-12-02 tanpa % DD). */
+  function isoBulan(th, bl) { return th + "-" + (bl < 9 ? "0" : "") + (bl + 1); }
+  function persenPendek(n) { return tanda(n) + angka(n, 2) + "%"; }
+  function usdPendek(n) { return tanda(n) + "$" + angka(n, 2); }
+  var PAKET_TETAP = { V7: "V7 PHYSICIAN", V8: "V8 SPECIALIST", V9: "V9 CONSULTANT" }; /* tab selalu tampil walau belum ada data */
+
+  function isiKalender(b, data, kode, hariIni) {
+    var th = +b.slice(0, 4), bl = +b.slice(5, 7) - 1;
+    var jumlah = new Date(th, bl + 1, 0).getDate();
+    var sel = "", total = 0, totalUsd = 0, n = 0;
+    var awal = true;
+    for (var t = 1; t <= jumlah; t++) {
+      var wd = new Date(th, bl, t).getDay(); /* 0 Minggu … 6 Sabtu */
+      if (wd === 0 || wd === 6) continue;
+      var iso = b + "-" + (t < 10 ? "0" : "") + t;
+      if (awal) { for (var k = 1; k < wd; k++) sel += '<span class="lk-sel lk-sel--kosong"></span>'; awal = false; }
+      var p = data[iso] && data[iso][kode];
+      if (p) {
+        n++; total += p.persen; totalUsd += p.profit;
+        var judul = tanggal(iso) + " · " + p.nama + " · Profit " + usd(p.profit) + " (" + persen(p.persen) + ")" +
+          (p.dd != null ? " · Drawdown " + teksDd(p) : "");
+        sel += '<span class="lk-sel ' + (p.profit < 0 ? "lk-sel--rugi" : "lk-sel--isi") + '" title="' + esc(judul) + '"><i>' + t + "</i>" +
+          "<b>" + persenPendek(p.persen) + "</b>" +
+          "<small>" + usdPendek(p.profit) + "</small></span>";
+      } else {
+        sel += '<span class="lk-sel' + (iso > hariIni ? " lk-sel--nanti" : "") + '"><i>' + t + "</i></span>";
+      }
+    }
+    var kaki = n
+      ? '<div><span>Total profit</span><strong class="' + (total < 0 ? "lk-rugi" : "") + '">' + persenPendek(total) + "</strong></div>" +
+        '<div><span>Profit USD</span><strong class="' + (totalUsd < 0 ? "lk-rugi" : "") + '">' + usdPendek(totalUsd) + "</strong></div>" +
+        '<div><span>Hari trading</span><strong>' + n + "</strong></div>"
+      : '<p class="lk-belum">Belum ada laporan bulan ini.</p>';
+    return '<div class="lk-kepala"><h3>' + namaBulan(b) + "</h3>" +
+      '<span class="lk-paket ed-tema--' + (TEMA[kode] || "hijau") + '">' + esc(NAMA[kode] || kode) + "</span></div>" +
+      '<div class="lk-hari"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span></div>' +
+      '<div class="lk-kisi">' + sel + "</div>" +
+      '<div class="lk-kaki">' + kaki + "</div>";
   }
 
-  /* Satu baris per paket (V7, V8, V9, V10), arah berselang-seling.
-     Paket tanpa laporan dalam 30 hari terakhir tidak mendapat baris. */
-  function tampilBerjalan(semua) {
-    var batas = mundur(semua[semua.length - 1].tanggal, 30);
-    var perPaket = {};
-    semua.slice().reverse().forEach(function (h) {
-      if (h.tanggal < batas) return;
-      h.paket.forEach(function (p) { (perPaket[p.kode] = perPaket[p.kode] || []).push(kartu(h, p)); });
+  var NAMA = {};
+  function tampilKalender(semua) {
+    var data = {}, kodeAda = {};
+    semua.forEach(function (h) {
+      data[h.tanggal] = {};
+      h.paket.forEach(function (p) { data[h.tanggal][p.kode] = p; kodeAda[p.kode] = true; NAMA[p.kode] = p.nama; });
     });
-    var kode = Object.keys(perPaket).sort(function (a, c) {
+    var kini = new Date();
+    var hariIni = kini.getFullYear() + "-" + ("0" + (kini.getMonth() + 1)).slice(-2) + "-" + ("0" + kini.getDate()).slice(-2);
+    var akhir = semua[semua.length - 1].tanggal.slice(0, 7);
+    if (hariIni.slice(0, 7) > akhir) akhir = hariIni.slice(0, 7);
+    var bulan = [];
+    for (var i = 11; i >= 0; i--) {
+      var d = new Date(+akhir.slice(0, 4), +akhir.slice(5, 7) - 1 - i, 1);
+      bulan.push(isoBulan(d.getFullYear(), d.getMonth()));
+    }
+    Object.keys(PAKET_TETAP).forEach(function (k) { if (!NAMA[k]) NAMA[k] = PAKET_TETAP[k]; });
+    var kode = Object.keys(NAMA).sort(function (a, c) {
       return parseInt(a.slice(1), 10) - parseInt(c.slice(1), 10);
     });
+    /* tab awal: V8 bila ada datanya, jika tidak paket pertama yang punya data */
+    var pilih = kodeAda.V8 ? "V8" : kode.filter(function (k) { return kodeAda[k]; })[0] || kode[0];
+    var akhirData = semua[semua.length - 1].tanggal.slice(0, 7);
 
-    berjalan.innerHTML = "";
-    kode.forEach(function (k, i) {
-      var j = document.createElement("div");
-      j.className = "lt-baris" + (i % 2 ? " lt-baris--balik" : "");
-      berjalan.appendChild(j);
-      var grup = document.createElement("div");
-      grup.className = "lt-isi";
-      grup.innerHTML = perPaket[k].join("");
-      j.appendChild(grup);
-      /* ulangi isi sampai melebihi lebar layar, lalu gandakan satu grup agar geseran -50% mulus */
-      var asli = Array.prototype.slice.call(grup.children);
-      var n = 0;
-      while (grup.scrollWidth < berjalan.clientWidth * 1.1 && n++ < 12) {
-        asli.forEach(function (el) {
-          var c = el.cloneNode(true);
-          c.setAttribute("aria-hidden", "true");
-          grup.appendChild(c);
-        });
-      }
-      var kembar = grup.cloneNode(true);
-      kembar.setAttribute("aria-hidden", "true");
-      j.appendChild(kembar);
-      /* kecepatan tetap ±35px/detik */
-      j.style.setProperty("--lt-durasi", Math.max(25, Math.round(grup.scrollWidth / 35)) + "s");
+    berjalan.innerHTML =
+      '<div class="lk-tab" role="tablist" aria-label="Pilih paket">' + kode.map(function (k) {
+        return '<button type="button" role="tab" class="lk-tab__btn ed-tema--' + (TEMA[k] || "hijau") + '" data-kode="' + k + '" aria-selected="' + (k === pilih) + '">' + esc(NAMA[k]) + "</button>";
+      }).join("") + "</div>" +
+      '<div class="ed-kisi lk-kisi-kartu">' + bulan.map(function (b) {
+        return '<article class="ed-kartu lk-kalender" data-bulan="' + b + '"></article>';
+      }).join("") + "</div>";
+
+    var kartuEl = Array.prototype.slice.call(berjalan.querySelectorAll(".lk-kalender"));
+    function render() {
+      kartuEl.forEach(function (el) { el.innerHTML = isiKalender(el.getAttribute("data-bulan"), data, pilih, hariIni); });
+    }
+    render();
+    berjalan.querySelector(".lk-tab").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-kode]");
+      if (!btn) return;
+      pilih = btn.getAttribute("data-kode");
+      Array.prototype.forEach.call(this.children, function (x) { x.setAttribute("aria-selected", x === btn ? "true" : "false"); });
+      render();
     });
-    berjalan.classList.add("lt-siap");
+
+    function geser() {
+      var awal = bulan.indexOf(akhirData);
+      window.edGeser(berjalan.querySelector(".lk-kisi-kartu"), {
+        label: "Kalender laporan trading. Geser untuk melihat bulan lain.",
+        kata: "bulan",
+        nama: function (k) { return namaBulan(k.getAttribute("data-bulan")); },
+        awal: awal < 0 ? bulan.length - 1 : awal
+      });
+    }
+    if (window.edGeser) geser();
+    else document.addEventListener("DOMContentLoaded", function () { if (window.edGeser) geser(); });
   }
 
   /* ---------- History Trading ---------- */
@@ -166,7 +208,7 @@
     var info = window.LAPORAN_EAJO_BULAN;
     if (!info || !info.bulan || !info.bulan.length) return kosong("Laporan trading belum tersedia.");
     var daftar = info.bulan.slice().sort();
-    if (!riwayat) daftar = daftar.slice(-2); /* beranda cukup 2 bulan terakhir */
+    if (!riwayat) daftar = daftar.slice(-12); /* beranda: 12 bulan terakhir (kalender) */
     var sisa = daftar.length;
     window.LAPORAN_EAJO = window.LAPORAN_EAJO || [];
     daftar.forEach(function (b) {
@@ -176,7 +218,7 @@
           return a.tanggal < c.tanggal ? -1 : a.tanggal > c.tanggal ? 1 : 0;
         });
         if (!semua.length) return kosong("Laporan trading belum tersedia.");
-        if (berjalan) tampilBerjalan(semua);
+        if (berjalan) tampilKalender(semua);
         if (riwayat) tampilRiwayat(semua, daftar);
       });
     });

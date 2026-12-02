@@ -1,0 +1,55 @@
+# =========================================================
+# EADOCTOR — pengaturan server (Hostinger, LiteSpeed/Apache)
+# Dibuat saat audit keamanan & performa 2026-12-02.
+# Rollback: hapus file ini (situs kembali ke pengaturan bawaan Hostinger).
+# Redirect HTTP→HTTPS sudah ditangani hPanel, jadi tidak diulang di sini.
+# =========================================================
+
+Options -Indexes
+
+# ---------- Security headers ----------
+<IfModule mod_headers.c>
+  # HTTPS wajib selama 1 tahun (tanpa includeSubDomains/preload agar subdomain lain aman)
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # Situs tidak boleh disematkan di iframe situs lain (anti clickjacking / phishing)
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  # CSP: skrip & font hanya dari situs sendiri (font di-self-host). Style inline diizinkan karena ada atribut style="" di HTML.
+  # Bila menambah layanan luar (mis. analytics, embed video), tambahkan domainnya di sini.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+  Header unset X-Powered-By
+</IfModule>
+
+# ---------- Blokir file yang tidak boleh dibuka dari browser ----------
+<FilesMatch "(?i)(\.(md|sql|log|bak|old|orig|swp|tmp|zip|tar|gz|7z|rar|ini|env|yml|yaml|py|sh|lock|conf)|~)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+  </IfModule>
+</FilesMatch>
+# Folder/file tersembunyi (.git, .github, .env, ...) → 404
+RedirectMatch 404 (?i)/\.(git|github|env|vscode|idea|claude)(/|$)
+# Dokumentasi server (tidak ikut deploy; lapisan cadangan bila ter-upload manual)
+RedirectMatch 404 (?i)^/docs-server(/|$)
+
+# ---------- Cache browser ----------
+# CSS/JS/font selalu dipanggil dengan versi (?v=...), jadi aman di-cache 1 tahun.
+<IfModule mod_headers.c>
+  <FilesMatch "(?i)\.(css|js|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+# Gambar & dokumen tanpa versi: 7 hari (sama seperti bawaan Hostinger).
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/svg+xml "access plus 7 days"
+  ExpiresByType image/png "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 7 days"
+  ExpiresByType image/webp "access plus 7 days"
+  ExpiresByType application/pdf "access plus 7 days"
+</IfModule>
