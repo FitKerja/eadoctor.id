@@ -32,9 +32,9 @@ Options -Indexes
     Deny from all
   </IfModule>
 </FilesMatch>
-# Folder/file tersembunyi (.git, .github, .env, ...) → 404
-RedirectMatch 404 (?i)/\.(git|github|env|vscode|idea|claude)(/|$)
-# Dokumentasi server (tidak ikut deploy; lapisan cadangan bila ter-upload manual)
+# Semua folder/file tersembunyi (.git, .github, .gitignore, .env, ...) → 404, kecuali .well-known (SSL)
+RedirectMatch 404 /\.(?!well-known)
+# Dokumentasi server. Deploy lewat Git Hostinger menarik seluruh repo, jadi folder ini ADA di server; blokir.
 RedirectMatch 404 (?i)^/docs-server(/|$)
 
 # ---------- Cache browser ----------

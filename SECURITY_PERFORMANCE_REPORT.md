@@ -1,9 +1,18 @@
 # Laporan Keamanan & Performa — eadoctor.id
 
 - **Tanggal audit:** 2 Desember 2026
-- **Stack:** situs statis HTML/CSS/JS + satu endpoint PHP (`api/daftar.php`, PDO MySQL + PHPMailer), Hostinger shared hosting di belakang CDN Hostinger (hcdn), deploy GitHub Actions → FTP ke `public_html/`. Repo GitHub `FitKerja/eadoctor.id` **publik**.
+- **Stack:** situs statis HTML/CSS/JS + satu endpoint PHP (`api/daftar.php`, PDO MySQL + PHPMailer), Hostinger shared hosting di belakang CDN Hostinger (hcdn). Repo GitHub `FitKerja/eadoctor.id` **publik**.
+- **Cara deploy yang sebenarnya (diverifikasi setelah push 2026-12-02):** situs diperbarui oleh **integrasi Git Hostinger** yang menarik repo dari GitHub. Workflow GitHub Actions FTP (`.github/workflows/main.yml`) **selalu gagal sejak 23 Nov 2026** di langkah "Cek secrets" karena secret `FTP_SERVER/USERNAME/PASSWORD` kosong. Artinya FTP tidak pernah berjalan dalam periode itu, sehingga temuan #1 (password FTP terkirim tanpa enkripsi) tidak terjadi setidaknya sejak tanggal tersebut.
 - **Cadangan sebelum perbaikan:** `D:\1. Kantor AI\arsip-eadoctor\2026-12-02-sebelum-audit-keamanan\`
-- File ini dan folder `docs-server/` **tidak ikut deploy** (di-exclude di workflow dan diblokir `.htaccess`).
+- Karena Git Hostinger menarik **seluruh** repo, file ini, `README.md`, `docs-server/`, dan `.github/` ikut berada di server. Semuanya **diblokir oleh `.htaccess`** (sudah diverifikasi di live: 403/404).
+
+### Hasil verifikasi live (2 Des 2026, setelah push 9ebdd8e)
+
+- Semua header aktif: HSTS, CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy.
+- `README.md`, laporan ini, `.htaccess`, `.git/HEAD`, dan seluruh `api/` → 403. `docs-server/` dan `.github/` → 404. `POST api/daftar.php` → 403.
+- Ke-11 halaman, font, CSS/JS, data laporan, CSV, dan PDF → 200. Cache CSS/JS/font = `max-age=31536000, immutable`.
+- Edge headless membuka ke-11 halaman live: **0 pelanggaran CSP, 0 gagal muat**. Kalender laporan dan carousel produk tampil.
+- `.gitignore` sempat terbuka (200), lalu ditutup dengan aturan `RedirectMatch 404 /\.(?!well-known)`.
 
 ---
 
@@ -131,19 +140,22 @@ Lalu buka beranda, Produk, History Trading, dan Cara Daftar di HP dan desktop. T
 
 ## 3. Belum dilakukan (dan alasannya)
 
-1. **Pemeriksaan sertifikat FTPS.**
+0. **Workflow GitHub Actions FTP tidak terpakai.** Ke-17 run-nya tidak pernah sukses, dan deploy berjalan lewat Git Hostinger. Setiap push memicu run gagal (dan email notifikasi gagal). Pilihan:
+   - **(a, disarankan)** Nonaktifkan workflow: GitHub → tab Actions → "Deploy website on push" → ⋯ → *Disable workflow*. Kode tetap tersimpan.
+   - **(b)** Isi secret FTP bila ingin deploy cadangan lewat FTPS. Untuk pilihan ini, poin 1 di bawah berlaku.
+1. **Pemeriksaan sertifikat FTPS** (hanya relevan kalau workflow FTP dipakai).
    - Workflow mewajibkan TLS (`--ssl-reqd`) dan **memeriksa sertifikat**. Sertifikat Hostinger atas nama `*.hstgr.io`, jadi kalau secret `FTP_SERVER` berisi `ftp.eadoctor.id` atau IP, langkah uji akan gagal dengan error sertifikat.
    - Pilihan (keputusan Anda):
      - **(a, disarankan)** Isi secret `FTP_SERVER` dengan hostname `*.hstgr.io` yang tertera di hPanel → Files → FTP Accounts, kalau tersedia.
      - **(b)** Izinkan TLS tanpa pemeriksaan nama sertifikat (tambah `--insecure` di langkah uji). Tetap terenkripsi, tetapi tidak terlindung dari penyadapan aktif (MITM). Perubahan ini sengaja tidak saya buat tanpa persetujuan eksplisit Anda.
    - Catatan: langkah upload `FTP-Deploy-Action` secara bawaan memakai `security: loose` (tidak memeriksa nama sertifikat).
-2. **Ganti password FTP** di hPanel dan perbarui GitHub Secret `FTP_PASSWORD`, setelah deploy FTPS pertama berhasil. Password lama sudah berkali-kali lewat tanpa enkripsi. Ini hanya bisa dilakukan oleh Anda.
-3. **Hapus `README.md` dan `.github/` di `public_html`.** Penghapusan file di server butuh izin dan akses Anda. Untuk sekarang sudah diblokir oleh `.htaccess`.
+2. **Ganti password FTP** di hPanel (pencegahan, prioritas rendah). Tidak ada run yang sukses, tetapi run lama sebelum 23 Nov yang gagal di langkah uji login kemungkinan sempat mengirim password lewat FTP tanpa enkripsi. Ini hanya bisa dilakukan oleh Anda.
+3. **`README.md`, `.github/`, `docs-server/`, laporan ini di server.** Git Hostinger menarik seluruh repo, jadi file-file ini selalu ada di server. Semuanya diblokir `.htaccess` (terverifikasi 403/404), jadi tidak perlu dihapus.
 4. **Cek isi `public_html/api/config.php` di server.** Kalau sudah berisi password DB/SMTP asli, ganti password tersebut setelah deploy, karena endpoint sebelumnya terbuka.
 5. **Minify / hapus CSS tak terpakai (#12).** Lewat jaringan ±17 KB (brotli), jadi manfaatnya kecil. Situs tanpa build step, dan menghapus aturan lama berisiko merusak tampilan halaman yang jarang dibuka.
 6. **Kompres PDF 4,7 MB (#13).** Tidak ada alat kompres PDF di komputer ini, dan file aslinya akan berubah (butuh izin). Saran: kompres dengan alat seperti iLovePDF/Smallpdf mode "recommended", lalu ganti filenya.
 7. **Nginx/VPS.** Tidak berlaku di shared hosting. Disediakan sebagai referensi di `docs-server/`.
-8. **Belum di-push.** Semua perubahan masih lokal. Push ke `main` = deploy otomatis.
+8. **Sudah di-push** (commit 9ebdd8e, 2 Des 2026) dan terverifikasi di live. Push ke `main` = deploy otomatis lewat Git Hostinger.
 
 ---
 
