@@ -108,8 +108,8 @@ Formulir di `daftar.html` tetap berjalan seperti sebelumnya (MODE_DUMMY langsung
 
 File baru `.htaccess`. Rollback cukup dengan menghapus file ini.
 - **Header:** `Strict-Transport-Security: max-age=31536000`, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (kamera, mikrofon, lokasi, dan pembayaran dimatikan).
-- **CSP:** `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests`.
-  - `'unsafe-inline'` hanya untuk **style**, karena ada 17 atribut `style=""` di HTML. Skrip tetap dibatasi `'self'`.
+- **CSP:** `default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests`.
+  - Awalnya style-src memakai `'unsafe-inline'` karena ada 17 atribut `style=""` di HTML. **Lanjutan 2 Des 2026:** ke-17 atribut itu dipindah ke class CSS (`.sprite-ikon`, `.auth__kartu--tengah`, `.isian--jebakan`, `.ed-porsi-70/20/10`), jadi `'unsafe-inline'` dihapus. **Jangan menambah atribut `style=""` atau `<style>` di HTML**, karena browser akan memblokirnya. Pakai class di `style.css`. Mengubah style lewat JS (`el.style.x = …`) tetap boleh.
 - **Blokir:** `*.md, *.sql, *.log, *.bak, *.zip, *.yml, *.py, *.conf, …`, folder tersembunyi (`.git`, `.github`, `.env`, …), dan `docs-server/`, semuanya → 403/404.
 - **Cache:** `.css/.js/.woff2` → `public, max-age=31536000, immutable`; gambar/PDF → 7 hari.
 
@@ -140,7 +140,7 @@ Lalu buka beranda, Produk, History Trading, dan Cara Daftar di HP dan desktop. T
 
 ## 3. Belum dilakukan (dan alasannya)
 
-0. **Workflow GitHub Actions FTP tidak terpakai.** Ke-17 run-nya tidak pernah sukses, dan deploy berjalan lewat Git Hostinger. Setiap push memicu run gagal (dan email notifikasi gagal). Pilihan:
+0. **Workflow GitHub Actions FTP tidak terpakai.** (Mengubah pemicunya lewat kode ditolak oleh pengaman otomatis Claude Code, jadi harus dinonaktifkan manual.) Ke-17 run-nya tidak pernah sukses, dan deploy berjalan lewat Git Hostinger. Setiap push memicu run gagal (dan email notifikasi gagal). Pilihan:
    - **(a, disarankan)** Nonaktifkan workflow: GitHub → tab Actions → "Deploy website on push" → ⋯ → *Disable workflow*. Kode tetap tersimpan.
    - **(b)** Isi secret FTP bila ingin deploy cadangan lewat FTPS. Untuk pilihan ini, poin 1 di bawah berlaku.
 1. **Pemeriksaan sertifikat FTPS** (hanya relevan kalau workflow FTP dipakai).

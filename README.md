@@ -48,7 +48,7 @@ Ganti angkanya dengan tanggal hari ini (cari-ganti di semua file `.html`).
 
 ## Keamanan (audit 2026-12-02)
 
-- `.htaccess` (root): security headers (HSTS, CSP, X-Frame-Options, dll.), blokir file sensitif, cache. Bila menambah layanan luar (analytics, embed video, font luar), tambahkan domainnya di baris `Content-Security-Policy`, karena kalau tidak, layanan itu akan diblokir browser.
+- `.htaccess` (root): security headers (HSTS, CSP, X-Frame-Options, dll.), blokir file sensitif, cache. Bila menambah layanan luar (analytics, embed video, font luar), tambahkan domainnya di baris `Content-Security-Policy`, karena kalau tidak, layanan itu akan diblokir browser. CSP juga melarang atribut `style=""` dan `<style>` di HTML: pakai class di `style.css`.
 - `api/daftar.php` mati (404) sampai `'pendaftaran_aktif' => true` diisi di `api/config.php` di server **dan** `api/.htaccess` dibuka khusus untuk daftar.php.
 - Font di-self-host di `assets/fonts/` (tidak lagi dari Google Fonts).
 - Laporan lengkap: `SECURITY_PERFORMANCE_REPORT.md`. Panduan server/Cloudflare/backup: `docs-server/`. Keduanya ikut tertarik ke server oleh Git Hostinger, tetapi diblokir `.htaccess` (403/404).

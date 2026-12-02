@@ -1753,3 +1753,11 @@ main.halaman + .kaki {
 .lt-kartu__rinci b { margin-left: auto; }
 @media (max-width: 600px) { .lt-kartu { width: 280px; } }
 @media (max-width: 480px) { .halaman__isi--lebar { padding: 20px 12px; } }
+
+/* ---------- Pengganti atribut style="" inline (audit 2026-12-02, agar CSP tanpa 'unsafe-inline') ---------- */
+.sprite-ikon { position: absolute; }
+.auth__kartu--tengah { margin: 0 auto; }
+.isian--jebakan { position: absolute; left: -9999px; }
+.ed-porsi-70 { flex: 70; }
+.ed-porsi-20 { flex: 20; }
+.ed-porsi-10 { flex: 10; }
