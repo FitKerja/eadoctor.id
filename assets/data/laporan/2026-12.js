@@ -39,5 +39,81 @@ window.LAPORAN_EAJO.push.apply(window.LAPORAN_EAJO, /*DATA*/[
         "ddKira": true
       }
     ]
+  },
+  {
+    "tanggal": "2026-12-02",
+    "paket": [
+      {
+        "kode": "V7",
+        "nama": "V7 PHYSICIAN",
+        "modal": 100,
+        "profit": 1.8,
+        "persen": 1.8,
+        "rupiah": 32720,
+        "dd": -3.61,
+        "ddPersen": -3.61,
+        "ddKira": true
+      },
+      {
+        "kode": "V8",
+        "nama": "V8 SPECIALIST",
+        "modal": 400,
+        "profit": 9.2,
+        "persen": 2.3,
+        "rupiah": 167238,
+        "dd": -22.39,
+        "ddPersen": -5.6,
+        "ddKira": true
+      },
+      {
+        "kode": "V9",
+        "nama": "V9 CONSULTANT",
+        "modal": 300,
+        "profit": 7.22,
+        "persen": 2.41,
+        "rupiah": 131245,
+        "dd": -12.88,
+        "ddPersen": -4.29,
+        "ddKira": true
+      }
+    ]
+  },
+  {
+    "tanggal": "2026-12-03",
+    "paket": [
+      {
+        "kode": "V7",
+        "nama": "V7 PHYSICIAN",
+        "modal": 100,
+        "profit": 0.33,
+        "persen": 0.33,
+        "rupiah": 5999,
+        "dd": -1.28,
+        "ddPersen": -1.28,
+        "ddKira": true
+      },
+      {
+        "kode": "V8",
+        "nama": "V8 SPECIALIST",
+        "modal": 400,
+        "profit": 3.66,
+        "persen": 0.92,
+        "rupiah": 66531,
+        "dd": -10.73,
+        "ddPersen": -2.68,
+        "ddKira": true
+      },
+      {
+        "kode": "V9",
+        "nama": "V9 CONSULTANT",
+        "modal": 300,
+        "profit": 7.11,
+        "persen": 2.37,
+        "rupiah": 129246,
+        "dd": -2.3,
+        "ddPersen": -0.77,
+        "ddKira": true
+      }
+    ]
   }
 ]/*AKHIR*/);
