@@ -1758,6 +1758,5 @@ main.halaman + .kaki {
 .sprite-ikon { position: absolute; }
 .auth__kartu--tengah { margin: 0 auto; }
 .isian--jebakan { position: absolute; left: -9999px; }
-.ed-porsi-70 { flex: 70; }
-.ed-porsi-20 { flex: 20; }
+.ed-porsi-80 { flex: 80; }
 .ed-porsi-10 { flex: 10; }
