@@ -115,5 +115,34 @@ window.LAPORAN_EAJO.push.apply(window.LAPORAN_EAJO, /*DATA*/[
         "ddKira": true
       }
     ]
+  },
+  {
+    "tanggal": "2026-12-04",
+    "paket": [
+      {
+        "kode": "V7",
+        "nama": "V7 PHYSICIAN",
+        "modal": 100,
+        "profit": 12.19,
+        "persen": 12.19,
+        "rupiah": 224503
+      },
+      {
+        "kode": "V8",
+        "nama": "V8 SPECIALIST",
+        "modal": 400,
+        "profit": 71.23,
+        "persen": 17.81,
+        "rupiah": 1311843
+      },
+      {
+        "kode": "V9",
+        "nama": "V9 CONSULTANT",
+        "modal": 300,
+        "profit": 54.29,
+        "persen": 18.1,
+        "rupiah": 999859
+      }
+    ]
   }
 ]/*AKHIR*/);
