@@ -1,8 +1,8 @@
-/* Laporan trading EADOCTOR (dibuat 2026-11-29).
+/* Laporan trading EAJO (dibuat 2026-11-29).
    Data per bulan ada di assets/data/laporan/ dan diperbarui lewat perintah /laporan-trading:
-     daftar-bulan.js            → window.LAPORAN_EADOCTOR_BULAN = { versi, bulan: ["2026-11", ...] }
-     <YYYY-MM>.js               → menambah laporan harian ke window.LAPORAN_EADOCTOR
-     laporan-eadoctor-<YYYY-MM>.csv → unduhan per bulan
+     daftar-bulan.js            → window.LAPORAN_EAJO_BULAN = { versi, bulan: ["2026-11", ...] }
+     <YYYY-MM>.js               → menambah laporan harian ke window.LAPORAN_EAJO
+     laporan-eajo-<YYYY-MM>.csv → unduhan per bulan
    [data-laporan-berjalan] (beranda): 12 kartu kalender (12 bulan terakhir) yang bisa digeser,
      tab per paket; kotak tanggal berisi % profit & profit USD (diganti dari teks berjalan 2026-12-02).
    [data-laporan-riwayat] (history-trading.html): semua bulan, terbaru di atas, + unduhan CSV. */
@@ -193,8 +193,8 @@
       return '<section class="lt-bulan" aria-labelledby="lt-' + b + '">' +
         '<div class="lt-bulan__kepala"><div><h2 id="lt-' + b + '">' + nama + "</h2>" +
         "<p>" + hari.length + " hari laporan · total profit per paket bulan ini</p></div>" +
-        '<a class="tombol tombol--garis tombol--kecil" href="' + DASAR + "laporan-eadoctor-" + b + ".csv?v=" + encodeURIComponent((window.LAPORAN_EADOCTOR_BULAN || {}).versi || "") +
-        '" download="laporan-eadoctor-' + b + '.csv">Download CSV</a></div>' +
+        '<a class="tombol tombol--garis tombol--kecil" href="' + DASAR + "laporan-eajo-" + b + ".csv?v=" + encodeURIComponent((window.LAPORAN_EAJO_BULAN || {}).versi || "") +
+        '" download="laporan-eajo-' + b + '.csv">Download CSV</a></div>' +
         '<ul class="lt-ringkas">' + ringkas + "</ul>" +
         '<div class="lt-gulir" role="region" tabindex="0" aria-label="Laporan harian ' + nama + '">' +
         '<table class="lt-tabel"><thead><tr><th scope="col">Tanggal</th><th scope="col">Paket</th>' +
@@ -205,16 +205,16 @@
 
   /* ---------- muat data ---------- */
   muat(DASAR + "daftar-bulan.js?t=" + Math.floor(Date.now() / 600000), function () {
-    var info = window.LAPORAN_EADOCTOR_BULAN;
+    var info = window.LAPORAN_EAJO_BULAN;
     if (!info || !info.bulan || !info.bulan.length) return kosong("Laporan trading belum tersedia.");
     var daftar = info.bulan.slice().sort();
     if (!riwayat) daftar = daftar.slice(-12); /* beranda: 12 bulan terakhir (kalender) */
     var sisa = daftar.length;
-    window.LAPORAN_EADOCTOR = window.LAPORAN_EADOCTOR || [];
+    window.LAPORAN_EAJO = window.LAPORAN_EAJO || [];
     daftar.forEach(function (b) {
       muat(DASAR + b + ".js?v=" + info.versi, function () {
         if (--sisa) return;
-        var semua = window.LAPORAN_EADOCTOR.slice().sort(function (a, c) {
+        var semua = window.LAPORAN_EAJO.slice().sort(function (a, c) {
           return a.tanggal < c.tanggal ? -1 : a.tanggal > c.tanggal ? 1 : 0;
         });
         if (!semua.length) return kosong("Laporan trading belum tersedia.");

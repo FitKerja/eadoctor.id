@@ -1,2 +1,2 @@
-/* Daftar bulan laporan trading EADOCTOR. Dibuat otomatis lewat /laporan-trading. */
-window.LAPORAN_EADOCTOR_BULAN = {"versi": "202612070616", "bulan": ["2026-11", "2026-12"]};
+/* Daftar bulan laporan trading EAJO. Dibuat otomatis lewat /laporan-trading. */
+window.LAPORAN_EAJO_BULAN = {"versi": "202612071630", "bulan": ["2026-11", "2026-12"]};

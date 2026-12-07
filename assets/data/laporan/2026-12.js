@@ -1,7 +1,7 @@
-/* Laporan harian EADOCTOR, Desember 2026.
+/* Laporan harian EAJO, Desember 2026.
    Dibuat otomatis lewat /laporan-trading (tambah.py). Jangan diedit manual. */
-window.LAPORAN_EADOCTOR = window.LAPORAN_EADOCTOR || [];
-window.LAPORAN_EADOCTOR.push.apply(window.LAPORAN_EADOCTOR, /*DATA*/[
+window.LAPORAN_EAJO = window.LAPORAN_EAJO || [];
+window.LAPORAN_EAJO.push.apply(window.LAPORAN_EAJO, /*DATA*/[
   {
     "tanggal": "2026-12-01",
     "paket": [
