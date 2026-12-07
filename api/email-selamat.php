@@ -24,7 +24,7 @@ function email_selamat_html(string $nama, string $urlSitus): string
             Pendaftaran akun EADOCTOR Anda berhasil. Terima kasih telah bergabung bersama kami.
           </p>
           <p style="margin:14px 0 0;font-size:15px;line-height:1.6;color:#c9d6cf;">
-            Kini Anda dapat login untuk melihat informasi <strong style="color:#e6c766;">EAJO Copytrade</strong>,
+            Kini Anda dapat login untuk melihat informasi <strong style="color:#e6c766;">EADOCTOR Copytrade</strong>,
             robot trading emas (XAUUSD) dengan manajemen risiko yang disiplin.
           </p>
         </td></tr>

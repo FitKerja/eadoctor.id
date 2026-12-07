@@ -508,7 +508,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   display: grid; place-items: center; color: var(--muted); font-size: 14px; text-align: center; padding: 24px;
 }
 
-/* ---------- Konten EAJO ---------- */
+/* ---------- Konten EADOCTOR ---------- */
 .kisi--2 { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 600px) { .kisi--2 { grid-template-columns: 1fr; } }
 .kartu--sorot { border: 1.5px solid var(--emas-500); background: linear-gradient(170deg, rgba(212, 175, 55, 0.1), var(--zamrud-850) 55%); }
