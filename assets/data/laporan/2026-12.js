@@ -144,5 +144,101 @@ window.LAPORAN_EAJO.push.apply(window.LAPORAN_EAJO, /*DATA*/[
         "rupiah": 999859
       }
     ]
+  },
+  {
+    "tanggal": "2026-12-07",
+    "paket": [
+      {
+        "kode": "V7",
+        "nama": "V7 PHYSICIAN",
+        "modal": 100,
+        "profit": 0.15,
+        "persen": 0.15,
+        "rupiah": 2763
+      },
+      {
+        "kode": "V8",
+        "nama": "V8 SPECIALIST",
+        "modal": 400,
+        "profit": 1.27,
+        "persen": 0.32,
+        "rupiah": 23390
+      },
+      {
+        "kode": "V9",
+        "nama": "V9 CONSULTANT",
+        "modal": 300,
+        "profit": 1.2,
+        "persen": 0.4,
+        "rupiah": 22100
+      }
+    ]
+  },
+  {
+    "tanggal": "2026-12-08",
+    "paket": [
+      {
+        "kode": "V7",
+        "nama": "V7 PHYSICIAN",
+        "modal": 100,
+        "profit": 2.89,
+        "persen": 2.89,
+        "rupiah": 53225,
+        "dd": -0.59,
+        "ddPersen": -0.59,
+        "ddKira": true
+      },
+      {
+        "kode": "V8",
+        "nama": "V8 SPECIALIST",
+        "modal": 400,
+        "profit": 9.55,
+        "persen": 2.39,
+        "rupiah": 175882,
+        "dd": -1.62,
+        "ddPersen": -0.41,
+        "ddKira": true
+      },
+      {
+        "kode": "V9",
+        "nama": "V9 CONSULTANT",
+        "modal": 300,
+        "profit": 7.68,
+        "persen": 2.56,
+        "rupiah": 141443,
+        "dd": -1.45,
+        "ddPersen": -0.48,
+        "ddKira": true
+      }
+    ]
+  },
+  {
+    "tanggal": "2026-12-09",
+    "paket": [
+      {
+        "kode": "V7",
+        "nama": "V7 PHYSICIAN",
+        "modal": 100,
+        "profit": 1.64,
+        "persen": 1.64,
+        "rupiah": 30204
+      },
+      {
+        "kode": "V8",
+        "nama": "V8 SPECIALIST",
+        "modal": 400,
+        "profit": 14.31,
+        "persen": 3.58,
+        "rupiah": 263547
+      },
+      {
+        "kode": "V9",
+        "nama": "V9 CONSULTANT",
+        "modal": 300,
+        "profit": 9.58,
+        "persen": 3.19,
+        "rupiah": 176435
+      }
+    ]
   }
 ]/*AKHIR*/);
