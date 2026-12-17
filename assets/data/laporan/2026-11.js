@@ -3,29 +3,6 @@
 window.LAPORAN_EAJO = window.LAPORAN_EAJO || [];
 window.LAPORAN_EAJO.push.apply(window.LAPORAN_EAJO, /*DATA*/[
   {
-    "tanggal": "2026-11-26",
-    "paket": [
-      {
-        "kode": "V8",
-        "nama": "V8 SPECIALIST",
-        "modal": 400,
-        "profit": 12.59,
-        "persen": 3.15,
-        "rupiah": 228861,
-        "dd": -10.0,
-        "ddPersen": -2.5
-      },
-      {
-        "kode": "V9",
-        "nama": "V9 CONSULTANT",
-        "modal": 300,
-        "profit": 7.83,
-        "persen": 2.61,
-        "rupiah": 142334
-      }
-    ]
-  },
-  {
     "tanggal": "2026-11-27",
     "paket": [
       {

@@ -685,6 +685,20 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .ed-tema--merah  { --tema-1: #ff3030; --tema-2: #7c0505; --ed-emas: #ffe08a; --ed-oranye: #fff1d6; } /* merah menyala */
 .ed-tema--ungu   { --tema-1: #9a3fd0; --tema-2: #33084a; }   /* ungu romawi */
 
+/* Warna metal untuk EA SPECIALIST & EA CONSULTANT (2026-12-17). Terpisah dari biru/merah V8/V9 di kalender. */
+.ed-tema--biru-metal  { --m-1: #7fb0f5; --m-2: #2a62c4; --m-3: #0e2f78; --m-4: #2456ad; --m-5: #061a48; }
+.ed-tema--merah-metal { --m-1: #f58b8b; --m-2: #c22424; --m-3: #740b0b; --m-4: #a81c1c; --m-5: #3f0404; --ed-emas: #ffe08a; --ed-oranye: #fff1d6; }
+.ed-tema.ed-tema--biru-metal,
+.ed-tema.ed-tema--merah-metal {
+  background:
+    linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.16) 42%, rgba(255, 255, 255, 0.03) 50%, transparent 60%) padding-box,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px) padding-box,
+    linear-gradient(165deg, var(--m-1) -8%, var(--m-2) 16%, var(--m-3) 48%, var(--m-4) 70%, var(--m-5)) padding-box,
+    linear-gradient(160deg, #f1dc9a, #d4af37 45%, #9a6b16) border-box;
+}
+
+.ed-produk > .tombol { margin-top: 18px; }
+
 /* Tanda seru: paket berisiko tinggi */
 .ed-badge--bahaya { display: inline-flex; align-items: center; gap: 6px; }
 .ed-tema .ed-badge--bahaya { background: #fff1d6; border-color: #fff1d6; color: #8a0606; }
@@ -1048,6 +1062,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .akun-live__baris--biru  { background: linear-gradient(90deg, #2f6fe8, #061f5c); }
 .akun-live__baris--merah { background: linear-gradient(90deg, #ff3030, #7c0505); }
 .akun-live__baris--ungu  { background: linear-gradient(90deg, #9a3fd0, #33084a); }
+.akun-live__baris--biru-metal  { background: linear-gradient(90deg, #2a62c4, #4f86dd 22%, #0e2f78 60%, #061a48); }
+.akun-live__baris--merah-metal { background: linear-gradient(90deg, #c22424, #dd5252 22%, #740b0b 60%, #3f0404); }
 .akun-live__tabel .akun-live__baris > * { border-bottom-color: rgba(0, 0, 0, 0.35); color: #fff; }
 .akun-live__tabel .akun-live__baris th { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }
 .akun-live__tabel .akun-live__baris .akun-live__nomor { color: #ffe08a; }
@@ -1689,6 +1705,10 @@ main.halaman + .kaki {
 .lk-sel--isi i { font-weight: 700; }
 .lk-sel--rugi { background: linear-gradient(135deg, #b4402f, #6e1a12); border-color: rgba(255, 180, 163, 0.6); }
 .lk-sel--rugi i, .lk-sel--rugi b, .lk-sel--rugi small { color: #ffe3dc; }
+/* hari kerja tanpa transaksi (2026-12-17) */
+.lk-sel--libur { background: rgba(160, 168, 164, 0.16); border-color: rgba(160, 168, 164, 0.35); }
+.lk-sel--libur small { color: #c3cac6; }
+.lt-libur { color: #aab3ae; text-align: center; font-style: italic; }
 .lk-sel b { font-size: 13px; font-weight: 800; white-space: nowrap; letter-spacing: -0.01em; }
 .lk-sel small { font-size: 11px; font-weight: 600; white-space: nowrap; letter-spacing: -0.01em; }
 .lk-kaki .lk-rugi { color: #ffb4a3; }
@@ -1760,3 +1780,27 @@ main.halaman + .kaki {
 .isian--jebakan { position: absolute; left: -9999px; }
 .ed-porsi-80 { flex: 80; }
 .ed-porsi-10 { flex: 10; }
+
+/* ---------- Produk 2 kartu & pengumuman rekap EA (2026-12-17) ---------- */
+.ed-kisi--2 { grid-template-columns: repeat(2, 1fr); max-width: 760px; margin: 0 auto; }
+.lr-umum {
+  max-width: 860px; margin: 40px auto 0; padding: 28px; text-align: left;
+  border: 2px solid var(--emas-500); border-radius: var(--r);
+  background: linear-gradient(170deg, rgba(212, 175, 55, 0.10), var(--zamrud-850) 45%);
+}
+.lr-umum p { margin: 14px 0 0; font-size: 15.5px; line-height: 1.65; color: var(--teks-2); }
+.lr-umum strong { color: var(--emas-300); }
+.lr-umum__judul { margin: 12px 0 0; font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: clamp(22px, 3vw, 28px); color: var(--teks); }
+.lr-umum__judul em { font-style: normal; color: var(--emas-400); }
+.lr-gulir { margin-top: 16px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.lr-gulir:focus-visible { outline: 2px solid var(--emas-400); outline-offset: 2px; }
+.lr-tabel { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 14px; }
+.lr-tabel th, .lr-tabel td { padding: 11px 8px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); color: var(--teks); }
+.lr-tabel thead th { background: var(--zamrud-800); font-size: 11px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--emas-400); }
+.lr-tabel tbody tr:last-child > * { border-bottom: 0; }
+.lr-tabel .lt-angka { text-align: right; font-variant-numeric: tabular-nums; }
+.lr-tabel .lt-untung { color: #f1dc9a; font-weight: 600; }
+.lr-tabel__final > * { background: rgba(212, 175, 55, 0.12); font-weight: 700; }
+.lr-tabel em { display: block; width: fit-content; margin: 4px 0 0 16px; padding: 2px 8px; border-radius: 999px; font-style: normal; font-size: 11px; color: #1a1300; background: var(--emas-400); }
+@media (max-width: 860px) { .ed-kisi--2 { grid-template-columns: 1fr; max-width: 480px; } }
+@media (max-width: 600px) { .lr-umum { padding: 20px 16px; } }

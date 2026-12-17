@@ -240,5 +240,92 @@ window.LAPORAN_EAJO.push.apply(window.LAPORAN_EAJO, /*DATA*/[
         "rupiah": 176435
       }
     ]
+  },
+  {
+    "tanggal": "2026-12-10",
+    "paket": [
+      {
+        "kode": "V7",
+        "nama": "V7 PHYSICIAN",
+        "modal": 100,
+        "profit": 4.93,
+        "persen": 4.93,
+        "rupiah": 90796
+      },
+      {
+        "kode": "V8",
+        "nama": "V8 SPECIALIST",
+        "modal": 400,
+        "profit": 10.15,
+        "persen": 2.54,
+        "rupiah": 186933
+      },
+      {
+        "kode": "V9",
+        "nama": "V9 CONSULTANT",
+        "modal": 300,
+        "profit": 10.8,
+        "persen": 3.6,
+        "rupiah": 198904
+      }
+    ]
+  },
+  {
+    "tanggal": "2026-12-11",
+    "paket": [
+      {
+        "kode": "V7",
+        "nama": "V7 PHYSICIAN",
+        "modal": 100,
+        "profit": 4.93,
+        "persen": 4.93,
+        "rupiah": 90796
+      },
+      {
+        "kode": "V8",
+        "nama": "V8 SPECIALIST",
+        "modal": 400,
+        "profit": 10.15,
+        "persen": 2.54,
+        "rupiah": 186933
+      },
+      {
+        "kode": "V9",
+        "nama": "V9 CONSULTANT",
+        "modal": 300,
+        "profit": 10.8,
+        "persen": 3.6,
+        "rupiah": 198904
+      }
+    ]
+  },
+  {
+    "tanggal": "2026-12-15",
+    "paket": [
+      {
+        "kode": "V7",
+        "nama": "V7 PHYSICIAN",
+        "modal": 100,
+        "profit": 6.82,
+        "persen": 6.82,
+        "rupiah": 125604
+      },
+      {
+        "kode": "V8",
+        "nama": "V8 SPECIALIST",
+        "modal": 400,
+        "profit": 20.07,
+        "persen": 5.02,
+        "rupiah": 369629
+      },
+      {
+        "kode": "V9",
+        "nama": "V9 CONSULTANT",
+        "modal": 300,
+        "profit": 15.34,
+        "persen": 5.11,
+        "rupiah": 282517
+      }
+    ]
   }
 ]/*AKHIR*/);

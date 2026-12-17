@@ -53,6 +53,27 @@
     return p.rupiah == null ? "" : "≈ " + (p.rupiah < 0 ? "−" : "") + "Rp " + angka(p.rupiah, 0);
   }
 
+  /* ---------- hasil akhir uji coba & hari "No trade" (2026-12-17) ----------
+     REKAP_AKHIR = angka final dari pemilik akun (bukan dihitung dari laporan harian).
+     Hari Senin-Jumat yang sudah lewat sejak `mulai` dan tidak punya laporan ditandai "No trade".
+     hari = semua hari kerja dari `mulai` s.d. REKAP_SAMPAI, termasuk hari No trade. */
+  var REKAP_SAMPAI = "2026-12-17";
+  var REKAP_AKHIR = {
+    V7: { nama: "V7 PHYSICIAN", modal: 100, mulai: "2026-11-30", hari: 14, profit: 21.35, persen: 21.35 },
+    V8: { nama: "V8 SPECIALIST", modal: 400, mulai: "2026-11-27", hari: 15, profit: 101.51, persen: 25.38 },
+    V9: { nama: "V9 CONSULTANT", modal: 300, mulai: "2026-11-27", hari: 15, profit: 96.41, persen: 32.14 }
+  };
+  function isoHariIni() {
+    var k = new Date();
+    return k.getFullYear() + "-" + ("0" + (k.getMonth() + 1)).slice(-2) + "-" + ("0" + k.getDate()).slice(-2);
+  }
+  /* dipanggil hanya untuk tanggal yang tidak punya laporan paket tersebut */
+  function noTrade(iso, kode) {
+    var r = REKAP_AKHIR[kode], p = iso.split("-");
+    var wd = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
+    return !!r && wd !== 0 && wd !== 6 && iso >= r.mulai && (iso <= REKAP_SAMPAI || iso < isoHariIni());
+  }
+
   function kosong(pesan) {
     var el = berjalan || riwayat;
     el.innerHTML = '<p class="lt-kosong">' + pesan + "</p>";
@@ -85,6 +106,8 @@
         sel += '<span class="lk-sel ' + (p.profit < 0 ? "lk-sel--rugi" : "lk-sel--isi") + '" title="' + esc(judul) + '"><i>' + t + "</i>" +
           "<b>" + persenPendek(p.persen) + "</b>" +
           "<small>" + usdPendek(p.profit) + "</small></span>";
+      } else if (noTrade(iso, kode)) {
+        sel += '<span class="lk-sel lk-sel--libur" title="' + esc(tanggal(iso) + " · No trade") + '"><i>' + t + "</i><small>No trade</small></span>";
       } else {
         sel += '<span class="lk-sel' + (iso > hariIni ? " lk-sel--nanti" : "") + '"><i>' + t + "</i></span>";
       }
@@ -108,8 +131,7 @@
       data[h.tanggal] = {};
       h.paket.forEach(function (p) { data[h.tanggal][p.kode] = p; kodeAda[p.kode] = true; NAMA[p.kode] = p.nama; });
     });
-    var kini = new Date();
-    var hariIni = kini.getFullYear() + "-" + ("0" + (kini.getMonth() + 1)).slice(-2) + "-" + ("0" + kini.getDate()).slice(-2);
+    var hariIni = isoHariIni();
     var akhir = semua[semua.length - 1].tanggal.slice(0, 7);
     if (hariIni.slice(0, 7) > akhir) akhir = hariIni.slice(0, 7);
     var bulan = [];
@@ -159,7 +181,51 @@
     else document.addEventListener("DOMContentLoaded", function () { if (window.edGeser) geser(); });
   }
 
+  /* ---------- rekap uji coba per EA (beranda, pengumuman 2026-12-17) ----------
+     Mengisi [data-laporan-rekap] dengan hasil akhir dari REKAP_AKHIR. */
+  function tampilRekap(el, semua) {
+    var r = {}, urut = Object.keys(REKAP_AKHIR);
+    urut.forEach(function (k) {
+      var x = REKAP_AKHIR[k];
+      r[k] = { nama: x.nama, modal: x.modal, mulai: x.mulai, n: x.hari, usd: x.profit, pct: x.persen };
+    });
+    var terbaik = urut.reduce(function (m, k) { return !m || r[k].pct / r[k].n > r[m].pct / r[m].n ? k : m; }, "");
+    el.innerHTML = '<table class="lr-tabel"><thead><tr><th scope="col">EA</th><th scope="col">Modal</th><th scope="col">Mulai</th>' +
+      '<th scope="col">Hari uji coba riil akun</th><th scope="col">Profit bersih</th><th scope="col">Thd modal</th>' +
+      '<th scope="col">Rata-rata/hari</th></tr></thead><tbody>' + urut.map(function (k) {
+        var x = r[k];
+        return '<tr' + (k === terbaik ? ' class="lr-tabel__final"' : "") + '><th scope="row"><span class="lt-titik ed-tema--' + (TEMA[k] || "hijau") + '"></span>' +
+          esc(x.nama) + (k === terbaik ? ' <em>EA final</em>' : "") + "</th>" +
+          '<td class="lt-angka">$' + angka(x.modal, 0) + "</td>" +
+          "<td>" + tanggal(x.mulai).split(", ")[1] + "</td>" +
+          '<td class="lt-angka">' + x.n + " hari</td>" +
+          '<td class="lt-angka' + (x.usd < 0 ? " lt-rugi" : " lt-untung") + '">' + usd(x.usd) + "</td>" +
+          '<td class="lt-angka">' + persen(x.pct) + "</td>" +
+          '<td class="lt-angka">' + persen(x.pct / x.n) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    var per = document.querySelector("[data-laporan-periode]");
+    var mulai = urut.map(function (k) { return r[k].mulai; }).sort()[0];
+    if (per) per.textContent = " (" + tanggal(mulai).split(", ")[1] + " s.d. " + tanggal(REKAP_SAMPAI).split(", ")[1] + ")";
+  }
+
   /* ---------- History Trading ---------- */
+  /* laporan satu bulan (urut naik) + baris { noTrade: true } untuk hari tanpa trading */
+  function lengkapi(b, hari) {
+    var ada = {}, hasil = [];
+    hari.forEach(function (h) { ada[h.tanggal] = h; });
+    var jumlah = new Date(+b.slice(0, 4), +b.slice(5, 7), 0).getDate();
+    for (var t = 1; t <= jumlah; t++) {
+      var iso = b + "-" + (t < 10 ? "0" : "") + t;
+      var paket = ada[iso] ? ada[iso].paket.slice() : [];
+      Object.keys(REKAP_AKHIR).forEach(function (k) {
+        if (!paket.some(function (p) { return p.kode === k; }) && noTrade(iso, k))
+          paket.push({ kode: k, nama: REKAP_AKHIR[k].nama, noTrade: true });
+      });
+      paket.sort(function (a, c) { return parseInt(a.kode.slice(1), 10) - parseInt(c.kode.slice(1), 10); });
+      if (paket.length) hasil.push({ tanggal: iso, paket: paket });
+    }
+    return hasil;
+  }
   function tampilRiwayat(semua, daftarBulan) {
     riwayat.innerHTML = daftarBulan.slice().reverse().map(function (b) {
       var hari = semua.filter(function (h) { return h.tanggal.slice(0, 7) === b; }).reverse();
@@ -167,14 +233,16 @@
       var total = {};
       var urut = [];
       var baris = "";
-      hari.forEach(function (h) {
+      lengkapi(b, hari).reverse().forEach(function (h) {
         h.paket.forEach(function (p, i) {
+          var kepala = '<tr class="' + (i === 0 ? "lt-tabel__awal" : "") + '">' +
+            (i === 0 ? '<th scope="rowgroup" rowspan="' + h.paket.length + '">' + tanggal(h.tanggal) + "</th>" : "") +
+            '<td><span class="lt-titik ed-tema--' + (TEMA[p.kode] || "hijau") + '"></span>' + esc(p.nama) + "</td>";
+          if (p.noTrade) { baris += kepala + '<td class="lt-libur" colspan="4">No trade</td></tr>'; return; }
           if (!total[p.kode]) { total[p.kode] = { nama: p.nama, modal: p.modal, profit: 0, n: 0 }; urut.push(p.kode); }
           total[p.kode].profit += p.profit;
           total[p.kode].n++;
-          baris += '<tr class="' + (i === 0 ? "lt-tabel__awal" : "") + '">' +
-            (i === 0 ? '<th scope="rowgroup" rowspan="' + h.paket.length + '">' + tanggal(h.tanggal) + "</th>" : "") +
-            '<td><span class="lt-titik ed-tema--' + (TEMA[p.kode] || "hijau") + '"></span>' + esc(p.nama) + "</td>" +
+          baris += kepala +
             '<td class="lt-angka' + (p.profit < 0 ? " lt-rugi" : " lt-untung") + '">' + usd(p.profit) + "</td>" +
             '<td class="lt-angka">' + persen(p.persen) + "</td>" +
             '<td class="lt-angka">' + (teksRp(p) || "—") + "</td>" +
@@ -219,6 +287,8 @@
         });
         if (!semua.length) return kosong("Laporan trading belum tersedia.");
         if (berjalan) tampilKalender(semua);
+        var rekap = document.querySelector("[data-laporan-rekap]");
+        if (rekap) tampilRekap(rekap, semua);
         if (riwayat) tampilRiwayat(semua, daftar);
       });
     });
