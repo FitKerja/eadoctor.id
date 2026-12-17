@@ -277,9 +277,9 @@ window.LAPORAN_EAJO.push.apply(window.LAPORAN_EAJO, /*DATA*/[
         "kode": "V7",
         "nama": "V7 PHYSICIAN",
         "modal": 100,
-        "profit": 4.93,
-        "persen": 4.93,
-        "rupiah": 90796
+        "profit": 4.15,
+        "persen": 4.15,
+        "rupiah": 76431
       },
       {
         "kode": "V8",
@@ -293,9 +293,9 @@ window.LAPORAN_EAJO.push.apply(window.LAPORAN_EAJO, /*DATA*/[
         "kode": "V9",
         "nama": "V9 CONSULTANT",
         "modal": 300,
-        "profit": 10.8,
-        "persen": 3.6,
-        "rupiah": 198904
+        "profit": 6.69,
+        "persen": 2.23,
+        "rupiah": 123210
       }
     ]
   },
