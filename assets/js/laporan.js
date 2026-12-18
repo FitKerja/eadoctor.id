@@ -18,7 +18,10 @@
     "Agustus", "September", "Oktober", "November", "Desember"];
   var BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
   var HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-  var TEMA = { V7: "hijau", V8: "biru", V9: "merah", V10: "ungu" };
+  var TEMA = { V7: "hijau", V8: "biru", V9: "merah", V10: "ungu", ES: "biru-metal", EC: "merah-metal" };
+  /* urutan paket: uji coba V7-V10, lalu produk EA SPECIALIST (ES) dan EA CONSULTANT (EC) (2026-12-18) */
+  var URUTAN = { V7: 7, V8: 8, V9: 9, V10: 10, ES: 20, EC: 21 };
+  function banding(a, c) { return (URUTAN[a] || 99) - (URUTAN[c] || 99); }
 
   function muat(src, selesai) {
     var s = document.createElement("script");
@@ -79,14 +82,16 @@
     el.innerHTML = '<p class="lt-kosong">' + pesan + "</p>";
   }
 
-  /* ---------- kalender laporan (beranda, 2026-12-02) ----------
-     12 kartu kalender (12 bulan terakhir, berakhir di bulan berjalan / bulan data terbaru),
+  /* ---------- kalender laporan (beranda, 2026-12-02; sejak 2026-12-18 hanya EA SPECIALIST) ----------
+     Kartu kalender mulai KALENDER_MULAI (13 bulan: Des 2026 - Des 2027). Setelah Des 2027 kalender
+     bergeser sendiri: 13 kartu terakhir berakhir di bulan berjalan. Laporan V7/V8/V9 hanya di History Trading.
      digeser seperti kartu produk (window.edGeser dari main.js). Kotak tanggal Senin–Jumat
      berisi % profit dan profit USD untuk paket yang dipilih di tab (sejak 2026-12-02 tanpa % DD). */
   function isoBulan(th, bl) { return th + "-" + (bl < 9 ? "0" : "") + (bl + 1); }
   function persenPendek(n) { return tanda(n) + angka(n, 2) + "%"; }
   function usdPendek(n) { return tanda(n) + "$" + angka(n, 2); }
-  var PAKET_TETAP = { V7: "V7 PHYSICIAN", V8: "V8 SPECIALIST", V9: "V9 CONSULTANT" }; /* tab selalu tampil walau belum ada data */
+  var PAKET_KALENDER = { ES: "EA SPECIALIST" }; /* hanya paket ini yang tampil di kalender beranda */
+  var KALENDER_MULAI = "2026-12-18", KALENDER_BULAN = 13;
 
   function isiKalender(b, data, kode, hariIni) {
     var th = +b.slice(0, 4), bl = +b.slice(5, 7) - 1;
@@ -106,6 +111,8 @@
         sel += '<span class="lk-sel ' + (p.profit < 0 ? "lk-sel--rugi" : "lk-sel--isi") + '" title="' + esc(judul) + '"><i>' + t + "</i>" +
           "<b>" + persenPendek(p.persen) + "</b>" +
           "<small>" + usdPendek(p.profit) + "</small></span>";
+      } else if (iso < KALENDER_MULAI) {
+        sel += '<span class="lk-sel lk-sel--kosong"></span>';
       } else if (noTrade(iso, kode)) {
         sel += '<span class="lk-sel lk-sel--libur" title="' + esc(tanggal(iso) + " · No trade") + '"><i>' + t + "</i><small>No trade</small></span>";
       } else {
@@ -126,26 +133,25 @@
 
   var NAMA = {};
   function tampilKalender(semua) {
-    var data = {}, kodeAda = {};
+    var data = {};
     semua.forEach(function (h) {
       data[h.tanggal] = {};
-      h.paket.forEach(function (p) { data[h.tanggal][p.kode] = p; kodeAda[p.kode] = true; NAMA[p.kode] = p.nama; });
+      h.paket.forEach(function (p) { if (PAKET_KALENDER[p.kode]) data[h.tanggal][p.kode] = p; });
     });
     var hariIni = isoHariIni();
-    var akhir = semua[semua.length - 1].tanggal.slice(0, 7);
-    if (hariIni.slice(0, 7) > akhir) akhir = hariIni.slice(0, 7);
+    var mulai = +KALENDER_MULAI.slice(0, 4) * 12 + +KALENDER_MULAI.slice(5, 7) - 1;
+    var kini = +hariIni.slice(0, 4) * 12 + +hariIni.slice(5, 7) - 1;
+    var awalBulan = Math.max(mulai, kini - (KALENDER_BULAN - 1));
     var bulan = [];
-    for (var i = 11; i >= 0; i--) {
-      var d = new Date(+akhir.slice(0, 4), +akhir.slice(5, 7) - 1 - i, 1);
-      bulan.push(isoBulan(d.getFullYear(), d.getMonth()));
+    for (var i = 0; i < KALENDER_BULAN; i++) {
+      var m = awalBulan + i;
+      bulan.push(isoBulan(Math.floor(m / 12), m % 12));
     }
-    Object.keys(PAKET_TETAP).forEach(function (k) { if (!NAMA[k]) NAMA[k] = PAKET_TETAP[k]; });
-    var kode = Object.keys(NAMA).sort(function (a, c) {
-      return parseInt(a.slice(1), 10) - parseInt(c.slice(1), 10);
-    });
-    /* tab awal: V8 bila ada datanya, jika tidak paket pertama yang punya data */
-    var pilih = kodeAda.V8 ? "V8" : kode.filter(function (k) { return kodeAda[k]; })[0] || kode[0];
-    var akhirData = semua[semua.length - 1].tanggal.slice(0, 7);
+    Object.keys(PAKET_KALENDER).forEach(function (k) { NAMA[k] = PAKET_KALENDER[k]; });
+    var kode = Object.keys(PAKET_KALENDER).sort(banding);
+    var pilih = kode[0];
+    /* kalender dibuka di bulan berjalan (bila di luar rentang: kartu pertama/terakhir) */
+    var akhirData = hariIni.slice(0, 7);
 
     berjalan.innerHTML =
       '<div class="lk-tab" role="tablist" aria-label="Pilih paket">' + kode.map(function (k) {
@@ -169,7 +175,7 @@
     });
 
     function geser() {
-      var awal = bulan.indexOf(akhirData);
+      var awal = akhirData < bulan[0] ? 0 : bulan.indexOf(akhirData);
       window.edGeser(berjalan.querySelector(".lk-kisi-kartu"), {
         label: "Kalender laporan trading. Geser untuk melihat bulan lain.",
         kata: "bulan",
@@ -221,7 +227,7 @@
         if (!paket.some(function (p) { return p.kode === k; }) && noTrade(iso, k))
           paket.push({ kode: k, nama: REKAP_AKHIR[k].nama, noTrade: true });
       });
-      paket.sort(function (a, c) { return parseInt(a.kode.slice(1), 10) - parseInt(c.kode.slice(1), 10); });
+      paket.sort(function (a, c) { return banding(a.kode, c.kode); });
       if (paket.length) hasil.push({ tanggal: iso, paket: paket });
     }
     return hasil;
@@ -249,7 +255,7 @@
             '<td class="lt-angka">' + (teksDd(p) || "—") + "</td></tr>";
         });
       });
-      urut.sort(function (a, c) { return parseInt(a.slice(1), 10) - parseInt(c.slice(1), 10); });
+      urut.sort(banding);
       var ringkas = urut.map(function (k) {
         var t = total[k];
         return '<li class="lt-ringkas__item ed-tema--' + (TEMA[k] || "hijau") + '">' +
